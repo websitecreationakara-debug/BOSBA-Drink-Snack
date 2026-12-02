@@ -4,6 +4,7 @@ import { OfferSection } from "@/components/marketing/offer-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n";
 import { groupVariations } from "@/lib/commerce/variants";
+import { buildOfferSections } from "@/lib/commerce/promotions";
 
 export const Route = createFileRoute("/_store/offers")({
   head: () => ({
@@ -27,9 +28,7 @@ function Offers() {
   const { t } = useI18n();
   const variationsByProduct = groupVariations(variations);
 
-  const sections = promotions
-    .map((promo) => ({ promo, items: products.filter((p) => p.promotion_id === promo.id) }))
-    .filter((s) => s.items.length > 0);
+  const sections = buildOfferSections(promotions, products);
 
   return (
     <div className="mx-auto max-w-7xl px-4 md:px-6 py-8 md:py-10">
