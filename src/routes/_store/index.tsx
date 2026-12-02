@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { HeroSlider } from "@/components/marketing/hero-slider";
 import { ProductCard } from "@/components/product/product-card";
 import { OfferSection } from "@/components/marketing/offer-section";
-import { SpecialOfferBanner } from "@/components/marketing/special-offer-banner";
 import { HorizontalScroller } from "@/components/marketing/horizontal-scroller";
 import {
   useProducts,
@@ -15,6 +14,7 @@ import {
 import { ArrowRight, Truck, Globe, ShieldCheck, PackageCheck, Star } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { groupVariations, productFromPrice } from "@/lib/commerce/variants";
+import { buildOfferSections } from "@/lib/commerce/promotions";
 
 export const Route = createFileRoute("/_store/")({
   head: () => ({
@@ -56,9 +56,7 @@ function Home() {
   const { data: categories = [] } = useCategories();
   const { t, locale } = useI18n();
   const variationsByProduct = groupVariations(variations);
-  const offerSections = promotions
-    .map((promo) => ({ promo, items: products.filter((p) => p.promotion_id === promo.id) }))
-    .filter((s) => s.items.length > 0);
+  const offerSections = buildOfferSections(promotions, products);
   const trending = [...products].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 12);
   const newArrivals = [...products]
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
@@ -119,14 +117,34 @@ function Home() {
     <div className="space-y-24 md:space-y-32 pb-24">
       <HeroSlider />
 
-      {/* Special offer countdown banner — first active promo, horizontally scrollable */}
-      {offerSections.length > 0 && (
-        <SpecialOfferBanner
-          promotion={offerSections[0].promo}
-          products={offerSections[0].items}
-          variationsByProduct={variationsByProduct}
-          limit={12}
-        />
+      {/* Trending Products — left-aligned heading, horizontally scrollable row */}
+      {trending.length > 0 && (
+        <section className="mx-auto max-w-6xl px-6">
+          <div className="flex items-center justify-between gap-4 mb-6">
+            <h2 className="font-display font-semibold text-2xl md:text-3xl tracking-tight">
+              {t("home.trending")}
+            </h2>
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-brand transition-all hover:gap-2.5 shrink-0"
+            >
+              {t("home.viewAll")} <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <HorizontalScroller
+            scrollClassName="flex gap-4 pb-4 sm:gap-6"
+            edgeFromClassName="from-background"
+          >
+            {trending.map((p) => (
+              <div key={p.id} className="w-44 shrink-0 sm:w-56">
+                <ProductCard
+                  product={p}
+                  fromPrice={productFromPrice(p, variationsByProduct.get(p.id) ?? [])}
+                />
+              </div>
+            ))}
+          </HorizontalScroller>
+        </section>
       )}
 
       {/* Features strip — centered, borderless */}
@@ -172,34 +190,28 @@ function Home() {
         </section>
       )}
 
-      {/* Trending Products — left-aligned heading, horizontally scrollable row */}
-      {trending.length > 0 && (
-        <section className="mx-auto max-w-6xl px-6">
-          <div className="flex items-center justify-between gap-4 mb-6">
-            <h2 className="font-display font-semibold text-2xl md:text-3xl tracking-tight">
-              {t("home.trending")}
-            </h2>
+      {/* Offers (below categories) — one section per active promotion (eyebrow, title,
+          product cards), with a single "View all offers" link under the lot. */}
+      {offerSections.length > 0 && (
+        <div className="mx-auto max-w-6xl px-6 space-y-16">
+          {offerSections.map(({ promo, items }) => (
+            <OfferSection
+              key={promo.id}
+              promotion={promo}
+              products={items}
+              variationsByProduct={variationsByProduct}
+              limit={4}
+            />
+          ))}
+          <div className="text-center">
             <Link
-              to="/shop"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-brand transition-all hover:gap-2.5 shrink-0"
+              to="/offers"
+              className="inline-flex items-center gap-1.5 text-base font-medium text-brand transition-all hover:gap-2.5"
             >
-              {t("home.viewAll")} <ArrowRight className="size-4" />
+              {t("offers.viewAll")} <ArrowRight className="size-4" />
             </Link>
           </div>
-          <HorizontalScroller
-            scrollClassName="flex gap-4 pb-4 sm:gap-6"
-            edgeFromClassName="from-background"
-          >
-            {trending.map((p) => (
-              <div key={p.id} className="w-44 shrink-0 sm:w-56">
-                <ProductCard
-                  product={p}
-                  fromPrice={productFromPrice(p, variationsByProduct.get(p.id) ?? [])}
-                />
-              </div>
-            ))}
-          </HorizontalScroller>
-        </section>
+        </div>
       )}
 
       {/* Drinks banner — sits between the two product rows on the same surface as
@@ -291,30 +303,6 @@ function Home() {
           ))}
         </div>
       </section>
-
-      {/* Offers */}
-      {offerSections.length > 0 && (
-        <div className="mx-auto max-w-6xl px-6 space-y-16">
-          {offerSections.map(({ promo, items }) => (
-            <OfferSection
-              key={promo.id}
-              promotion={promo}
-              products={items}
-              variationsByProduct={variationsByProduct}
-              limit={8}
-            />
-          ))}
-          <div className="text-center">
-            <Link
-              to="/offers"
-              className="inline-flex items-center gap-1.5 text-base font-medium text-brand transition-all hover:gap-2.5"
-            >
-              {t("offers.viewAll")} <ArrowRight className="size-4" />
-            </Link>
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }
