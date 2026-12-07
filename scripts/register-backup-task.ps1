@@ -11,7 +11,7 @@
 # time (the next day's trigger will pick it back up).
 
 $TaskName = "BosbaDrinkSnack-DailyBackupCheck"
-$ScriptPath = "D:\Ecommerce\BOSBA Drink Snack\scripts\backup.cmd"
+$ScriptPath = "D:\Website\Ecommerce Website\BOSBA Drink Snack\scripts\backup.cmd"
 
 $Action = New-ScheduledTaskAction -Execute $ScriptPath
 
