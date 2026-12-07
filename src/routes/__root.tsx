@@ -35,6 +35,7 @@ const ORG_JSON_LD = {
   url: "https://bosbadrinksnack.com",
   logo: "https://bosbadrinksnack.com/logo.png",
   telephone: "+855 99 361 350",
+  email: "contact@bosbadrinksnack.com",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Sangkat Tuol Svay Prey Ti Muoy",

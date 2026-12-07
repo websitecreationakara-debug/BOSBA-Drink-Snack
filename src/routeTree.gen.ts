@@ -13,12 +13,15 @@ import { Route as StoreRouteImport } from './routes/_store'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as StoreIndexRouteImport } from './routes/_store/index'
+import { Route as StoreAboutRouteImport } from './routes/_store/about'
 import { Route as StoreAccountRouteImport } from './routes/_store/account'
 import { Route as StoreAddressesRouteImport } from './routes/_store/addresses'
 import { Route as StoreCheckoutRouteImport } from './routes/_store/checkout'
 import { Route as StoreOffersRouteImport } from './routes/_store/offers'
 import { Route as StoreOrdersRouteImport } from './routes/_store/orders'
 import { Route as StorePrivacyRouteImport } from './routes/_store/privacy'
+import { Route as StoreRefundPolicyRouteImport } from './routes/_store/refund-policy'
+import { Route as StoreShippingPolicyRouteImport } from './routes/_store/shipping-policy'
 import { Route as StoreShopRouteImport } from './routes/_store/shop'
 import { Route as StoreTermsRouteImport } from './routes/_store/terms'
 import { Route as StoreThankYouRouteImport } from './routes/_store/thank-you'
@@ -58,6 +61,11 @@ const StoreIndexRoute = StoreIndexRouteImport.update({
   path: '/',
   getParentRoute: () => StoreRoute,
 } as any)
+const StoreAboutRoute = StoreAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => StoreRoute,
+} as any)
 const StoreAccountRoute = StoreAccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -86,6 +94,16 @@ const StoreOrdersRoute = StoreOrdersRouteImport.update({
 const StorePrivacyRoute = StorePrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreRefundPolicyRoute = StoreRefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreShippingPolicyRoute = StoreShippingPolicyRouteImport.update({
+  id: '/shipping-policy',
+  path: '/shipping-policy',
   getParentRoute: () => StoreRoute,
 } as any)
 const StoreShopRoute = StoreShopRouteImport.update({
@@ -188,12 +206,15 @@ export interface FileRoutesByFullPath {
   '/': typeof StoreIndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/about': typeof StoreAboutRoute
   '/account': typeof StoreAccountRoute
   '/addresses': typeof StoreAddressesRoute
   '/checkout': typeof StoreCheckoutRoute
   '/offers': typeof StoreOffersRoute
   '/orders': typeof StoreOrdersRoute
   '/privacy': typeof StorePrivacyRoute
+  '/refund-policy': typeof StoreRefundPolicyRoute
+  '/shipping-policy': typeof StoreShippingPolicyRoute
   '/shop': typeof StoreShopRoute
   '/terms': typeof StoreTermsRoute
   '/thank-you': typeof StoreThankYouRoute
@@ -216,12 +237,15 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
+  '/about': typeof StoreAboutRoute
   '/account': typeof StoreAccountRoute
   '/addresses': typeof StoreAddressesRoute
   '/checkout': typeof StoreCheckoutRoute
   '/offers': typeof StoreOffersRoute
   '/orders': typeof StoreOrdersRoute
   '/privacy': typeof StorePrivacyRoute
+  '/refund-policy': typeof StoreRefundPolicyRoute
+  '/shipping-policy': typeof StoreShippingPolicyRoute
   '/shop': typeof StoreShopRoute
   '/terms': typeof StoreTermsRoute
   '/thank-you': typeof StoreThankYouRoute
@@ -248,12 +272,15 @@ export interface FileRoutesById {
   '/_store': typeof StoreRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_store/about': typeof StoreAboutRoute
   '/_store/account': typeof StoreAccountRoute
   '/_store/addresses': typeof StoreAddressesRoute
   '/_store/checkout': typeof StoreCheckoutRoute
   '/_store/offers': typeof StoreOffersRoute
   '/_store/orders': typeof StoreOrdersRoute
   '/_store/privacy': typeof StorePrivacyRoute
+  '/_store/refund-policy': typeof StoreRefundPolicyRoute
+  '/_store/shipping-policy': typeof StoreShippingPolicyRoute
   '/_store/shop': typeof StoreShopRoute
   '/_store/terms': typeof StoreTermsRoute
   '/_store/thank-you': typeof StoreThankYouRoute
@@ -281,12 +308,15 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/about'
     | '/account'
     | '/addresses'
     | '/checkout'
     | '/offers'
     | '/orders'
     | '/privacy'
+    | '/refund-policy'
+    | '/shipping-policy'
     | '/shop'
     | '/terms'
     | '/thank-you'
@@ -309,12 +339,15 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
+    | '/about'
     | '/account'
     | '/addresses'
     | '/checkout'
     | '/offers'
     | '/orders'
     | '/privacy'
+    | '/refund-policy'
+    | '/shipping-policy'
     | '/shop'
     | '/terms'
     | '/thank-you'
@@ -340,12 +373,15 @@ export interface FileRouteTypes {
     | '/_store'
     | '/admin'
     | '/auth'
+    | '/_store/about'
     | '/_store/account'
     | '/_store/addresses'
     | '/_store/checkout'
     | '/_store/offers'
     | '/_store/orders'
     | '/_store/privacy'
+    | '/_store/refund-policy'
+    | '/_store/shipping-policy'
     | '/_store/shop'
     | '/_store/terms'
     | '/_store/thank-you'
@@ -404,6 +440,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreIndexRouteImport
       parentRoute: typeof StoreRoute
     }
+    '/_store/about': {
+      id: '/_store/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof StoreAboutRouteImport
+      parentRoute: typeof StoreRoute
+    }
     '/_store/account': {
       id: '/_store/account'
       path: '/account'
@@ -444,6 +487,20 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof StorePrivacyRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/refund-policy': {
+      id: '/_store/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof StoreRefundPolicyRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/shipping-policy': {
+      id: '/_store/shipping-policy'
+      path: '/shipping-policy'
+      fullPath: '/shipping-policy'
+      preLoaderRoute: typeof StoreShippingPolicyRouteImport
       parentRoute: typeof StoreRoute
     }
     '/_store/shop': {
@@ -583,12 +640,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface StoreRouteChildren {
+  StoreAboutRoute: typeof StoreAboutRoute
   StoreAccountRoute: typeof StoreAccountRoute
   StoreAddressesRoute: typeof StoreAddressesRoute
   StoreCheckoutRoute: typeof StoreCheckoutRoute
   StoreOffersRoute: typeof StoreOffersRoute
   StoreOrdersRoute: typeof StoreOrdersRoute
   StorePrivacyRoute: typeof StorePrivacyRoute
+  StoreRefundPolicyRoute: typeof StoreRefundPolicyRoute
+  StoreShippingPolicyRoute: typeof StoreShippingPolicyRoute
   StoreShopRoute: typeof StoreShopRoute
   StoreTermsRoute: typeof StoreTermsRoute
   StoreThankYouRoute: typeof StoreThankYouRoute
@@ -599,12 +659,15 @@ interface StoreRouteChildren {
 }
 
 const StoreRouteChildren: StoreRouteChildren = {
+  StoreAboutRoute: StoreAboutRoute,
   StoreAccountRoute: StoreAccountRoute,
   StoreAddressesRoute: StoreAddressesRoute,
   StoreCheckoutRoute: StoreCheckoutRoute,
   StoreOffersRoute: StoreOffersRoute,
   StoreOrdersRoute: StoreOrdersRoute,
   StorePrivacyRoute: StorePrivacyRoute,
+  StoreRefundPolicyRoute: StoreRefundPolicyRoute,
+  StoreShippingPolicyRoute: StoreShippingPolicyRoute,
   StoreShopRoute: StoreShopRoute,
   StoreTermsRoute: StoreTermsRoute,
   StoreThankYouRoute: StoreThankYouRoute,

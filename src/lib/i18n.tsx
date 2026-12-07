@@ -145,6 +145,9 @@ export const I18N_KEYS = [
   "footer.followSub",
   "footer.privacy",
   "footer.terms",
+  "footer.about",
+  "footer.shipping",
+  "footer.refund",
   "footer.sitemap",
 ] as const;
 

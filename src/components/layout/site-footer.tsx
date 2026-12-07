@@ -4,6 +4,7 @@ import {
   ExternalLink,
   Facebook,
   Instagram,
+  Mail,
   MapPin,
   Phone,
   Truck,
@@ -31,6 +32,12 @@ export function SiteFooter() {
           <div className="space-y-2 text-sm text-muted-foreground pt-1">
             <a href="tel:+85599361350" className="flex items-center gap-2 hover:text-foreground">
               <Phone className="size-4" /> +855 99 361 350
+            </a>
+            <a
+              href="mailto:contact@bosbadrinksnack.com"
+              className="flex items-center gap-2 hover:text-foreground"
+            >
+              <Mail className="size-4" /> contact@bosbadrinksnack.com
             </a>
             <p className="flex items-center gap-2">
               <MapPin className="size-4 shrink-0" /> Sangkat Tuol Svay Prey Ti Muoy, Phnom Penh
@@ -158,6 +165,15 @@ export function SiteFooter() {
         <div className="mx-auto max-w-7xl px-6 py-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
           <span>© 2026 BOSBA Drink Snack</span>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <Link to="/about" className="hover:text-foreground transition-colors">
+              {t("footer.about")}
+            </Link>
+            <Link to="/shipping-policy" className="hover:text-foreground transition-colors">
+              {t("footer.shipping")}
+            </Link>
+            <Link to="/refund-policy" className="hover:text-foreground transition-colors">
+              {t("footer.refund")}
+            </Link>
             <Link to="/privacy" className="hover:text-foreground transition-colors">
               {t("footer.privacy")}
             </Link>

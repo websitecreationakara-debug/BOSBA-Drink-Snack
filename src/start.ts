@@ -12,6 +12,7 @@ import { absoluteMediaUrl } from "./lib/integrations/social/shared";
 import { padForTiktok } from "./lib/integrations/social/tiktok-image.server";
 import { productFromPrice, groupVariations } from "./lib/commerce/variants";
 import { metaDescription, metaAvailability, metaRetailerId } from "./lib/meta-catalog";
+import { buildGoogleShoppingFeedXml } from "./lib/google-shopping-feed.server";
 
 const SITE = "https://bosbadrinksnack.com";
 
@@ -230,6 +231,23 @@ const productFeedMiddleware = createMiddleware().server(async ({ next }) => {
   });
 });
 
+// Google Merchant Center scheduled-fetch source (Data sources -> Add product
+// source -> Scheduled fetch -> this URL, daily). Public and unauthenticated,
+// same as a sitemap -- there's nothing in a product feed that isn't already
+// visible on the storefront itself. Mirrors BOSBA Premium Foods' feed.
+const googleShoppingFeedMiddleware = createMiddleware().server(async ({ next }) => {
+  const request = getRequest();
+  if (new URL(request.url).pathname !== "/feed/google-shopping.xml") return next();
+
+  const xml = await buildGoogleShoppingFeedXml();
+  return new Response(xml, {
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=600",
+    },
+  });
+});
+
 // Dynamic sitemap built from published products + categories so search engines
 // always see current URLs. Cached for an hour at the edge.
 const sitemapMiddleware = createMiddleware().server(async ({ next }) => {
@@ -293,5 +311,6 @@ export const startInstance = createStart(() => ({
     assetlinksMiddleware,
     sitemapMiddleware,
     productFeedMiddleware,
+    googleShoppingFeedMiddleware,
   ],
 }));

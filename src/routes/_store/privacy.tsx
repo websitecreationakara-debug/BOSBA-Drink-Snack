@@ -144,6 +144,8 @@ function Privacy() {
             <br />
             Phone: <a href="tel:+85599361350">+855 99 361 350</a>
             <br />
+            Email: <a href="mailto:contact@bosbadrinksnack.com">contact@bosbadrinksnack.com</a>
+            <br />
             Telegram: <a href="https://t.me/bosbadrinksnack_bot">@bosbadrinksnack_bot</a>
           </p>
         </div>
