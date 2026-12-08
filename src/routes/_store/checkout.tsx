@@ -418,7 +418,7 @@ function Checkout() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-12 grid lg:grid-cols-[1fr_400px] gap-6 lg:gap-10">
+    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-6 lg:gap-10">
       {/* On phones the summary sits above the form so the cart can be reviewed
           and adjusted before filling in details; the heading spans both columns
           so it stays first either way. */}
