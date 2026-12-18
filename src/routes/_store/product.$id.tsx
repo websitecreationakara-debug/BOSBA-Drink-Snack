@@ -131,8 +131,24 @@ function ProductJsonLd({ product }: { product: Product }) {
     };
   }
   return (
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLdHtml(ld) }} />
   );
+}
+
+// JSON.stringify does not escape "<", so an admin/manager-editable title or
+// description containing a script-breakout payload would escape this tag and
+// execute as real JS (the page CSP allows unsafe-inline). Escape the
+// characters that are meaningful inside an HTML script body; U+2028/U+2029
+// are also escaped since they are valid JSON but can break older JS parsers.
+function safeJsonLdHtml(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .split(String.fromCharCode(0x2028))
+    .join("\\u2028")
+    .split(String.fromCharCode(0x2029))
+    .join("\\u2029");
 }
 
 function ProductDetail() {

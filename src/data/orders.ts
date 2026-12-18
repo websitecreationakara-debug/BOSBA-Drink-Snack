@@ -16,6 +16,7 @@ import {
 import { applyPromo } from "@/lib/commerce/promotions";
 import { promoCodeDiscount } from "@/lib/commerce/promo-code";
 import { notifyNewOrder, notifyOrderShipped, sendCustomerMessage } from "@/lib/integrations/notify";
+import { clientIp, enforceRateLimit } from "@/lib/rate-limit";
 import { notifyPosOfOrder, notifyPosOfOrderStatus } from "@/lib/integrations/pos-sync";
 import { deriveFbc } from "@/lib/integrations/meta-capi";
 import { assertBuyerInCambodia } from "@/lib/geo.server";
@@ -176,6 +177,12 @@ export const createOrder = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }) => {
+    // Unauthenticated (guest checkout is allowed) and otherwise unthrottled —
+    // without this, a script can spam order creation to spam notifications/
+    // inventory or probe exact live stock counts via the error messages below.
+    // 8 orders/10min per IP comfortably covers a real shopper retrying checkout.
+    await enforceRateLimit(`order:${clientIp(getRequest())}`, 8, 10 * 60_000);
+
     assertBuyerInCambodia();
     // Guest checkout: a session is optional. Logged-in orders are stamped with
     // the user id; guest orders carry null and rely on the typed contact fields.

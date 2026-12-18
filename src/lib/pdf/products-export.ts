@@ -2,6 +2,14 @@
 // heavy and only needed on click, so it's imported dynamically — same pattern
 // as the invoice PDF generator (see ./invoice.ts) — to keep it out of the
 // storefront bundle entirely.
+//
+// SECURITY: this module only ever *writes* an xlsx built from our own DB data
+// — it never parses an uploaded/untrusted spreadsheet. That matters because
+// npm's last published `xlsx` release is 0.18.5 (2022); SheetJS's later fixes
+// for prototype-pollution/ReDoS issues in the *parser* only ship via their own
+// CDN (cdn.sheetjs.com), not npm. If a "bulk-import products from Excel"
+// feature is ever added, don't reuse this package version for parsing an
+// uploaded file without upgrading past 0.18.5 first.
 import type { Product, Category, Promotion, ProductVariation } from "@/types";
 
 function priceRange(vs: ProductVariation[]): string {

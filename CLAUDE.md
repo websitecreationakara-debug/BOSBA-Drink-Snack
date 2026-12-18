@@ -37,6 +37,7 @@ E-commerce store (BOSBA Drink Snack, served on bosbadrinksnack.com). Fork of the
 - `routeTree.gen.ts` is generated — don't hand-edit.
 - **Never commit** `backups/`, `d1-backup-*.sql`, `d1-restore-*.sql`, `.dev.vars`, `.env*`, `.wrangler/` — the SQL dumps contain password hashes and OAuth tokens. They are gitignored; keep it that way.
 - The `supabase/` dir is dead legacy from the original scaffold — the app uses D1 at runtime, not Supabase.
+- `xlsx@0.18.5` (used only to _write_ admin exports, see `src/lib/pdf/products-export.ts`) is npm's last published release — SheetJS's later parser-side security fixes only ship via `cdn.sheetjs.com`. Don't reuse this version to parse an uploaded/untrusted spreadsheet without upgrading past it first.
 
 ## Layout
 

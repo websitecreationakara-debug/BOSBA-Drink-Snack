@@ -370,6 +370,15 @@ export const rateLimit = sqliteTable("rate_limit", {
   lastRequest: integer("last_request"),
 });
 
+// Fixed-window rate limiting for public server functions that sit outside
+// better-auth's own limiter above (checkout, promo-code lookups — anything
+// unauthenticated and abuse-able). See src/lib/rate-limit.ts.
+export const app_rate_limit = sqliteTable("app_rate_limit", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  window_start: integer("window_start").notNull(),
+});
+
 // Durable record of sensitive admin actions (database restore, role changes,
 // bans, deletes) — mirrored to the central cross-site security dashboard via
 // src/lib/audit.ts. Nothing wrote to this before; the destructive endpoints

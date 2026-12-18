@@ -16,6 +16,7 @@ import {
 import { publishQueuedSocialPosts } from "./data/social";
 import { stockGroupKey, stockRollup } from "./lib/commerce/variants";
 import { handleInboundEmail, type InboundEmail } from "./lib/integrations/inbound-email.server";
+import { timingSafeEqual } from "./lib/timing-safe-equal";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -105,7 +106,7 @@ async function getServerEntry(): Promise<ServerEntry> {
 async function handleStockSync(request: Request): Promise<Response> {
   const secret = (env as { STOCK_SYNC_SECRET?: string }).STOCK_SYNC_SECRET;
   const auth = request.headers.get("authorization");
-  if (!secret || auth !== `Bearer ${secret}`) {
+  if (!secret || !auth || !timingSafeEqual(auth, `Bearer ${secret}`)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { "content-type": "application/json" },
@@ -153,7 +154,7 @@ const POS_ORDER_STATUSES = ["pending", "processing", "shipped", "completed", "ca
 async function handlePosOrderStatus(request: Request): Promise<Response> {
   const secret = (env as { STOCK_SYNC_SECRET?: string }).STOCK_SYNC_SECRET;
   const auth = request.headers.get("authorization");
-  if (!secret || auth !== `Bearer ${secret}`) {
+  if (!secret || !auth || !timingSafeEqual(auth, `Bearer ${secret}`)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { "content-type": "application/json" },
@@ -198,7 +199,7 @@ async function handlePosOrderStatus(request: Request): Promise<Response> {
 async function handlePosOrderDelete(request: Request): Promise<Response> {
   const secret = (env as { STOCK_SYNC_SECRET?: string }).STOCK_SYNC_SECRET;
   const auth = request.headers.get("authorization");
-  if (!secret || auth !== `Bearer ${secret}`) {
+  if (!secret || !auth || !timingSafeEqual(auth, `Bearer ${secret}`)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { "content-type": "application/json" },
@@ -236,7 +237,7 @@ async function handlePosOrderDelete(request: Request): Promise<Response> {
 async function handleProductSearch(request: Request): Promise<Response> {
   const secret = (env as { STOCK_SYNC_SECRET?: string }).STOCK_SYNC_SECRET;
   const auth = request.headers.get("authorization");
-  if (!secret || auth !== `Bearer ${secret}`) {
+  if (!secret || !auth || !timingSafeEqual(auth, `Bearer ${secret}`)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { "content-type": "application/json" },
@@ -316,7 +317,8 @@ function apiJson(body: unknown, status = 200, cache = "no-store"): Response {
 
 function apiTokenOk(request: Request): boolean {
   const token = env.PRODUCTS_API_TOKEN;
-  return !!token && request.headers.get("authorization") === `Bearer ${token}`;
+  const auth = request.headers.get("authorization");
+  return !!token && !!auth && timingSafeEqual(auth, `Bearer ${token}`);
 }
 
 type ApiProductRow = typeof products.$inferSelect;
@@ -407,7 +409,9 @@ async function insertCreateChildren(
   if (Array.isArray(b.images)) {
     for (const [i, url] of b.images.entries()) {
       if (typeof url !== "string" || !url.trim()) continue;
-      await db.insert(product_images).values({ product_id: productId, url: url.trim(), sort_order: i });
+      await db
+        .insert(product_images)
+        .values({ product_id: productId, url: url.trim(), sort_order: i });
     }
   }
 }
@@ -651,7 +655,12 @@ async function handleVariationApi(
       await db
         .update(product_variations)
         .set({ stock: edited.stock })
-        .where(inArray(product_variations.id, mates.map((v) => v.id)));
+        .where(
+          inArray(
+            product_variations.id,
+            mates.map((v) => v.id),
+          ),
+        );
       await db
         .update(products)
         .set({
