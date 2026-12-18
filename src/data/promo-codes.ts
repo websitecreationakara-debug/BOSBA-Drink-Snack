@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { promo_codes } from "@/db/schema";
 import { promoCodeDiscount } from "@/lib/commerce/promo-code";
+import { clientIp, enforceRateLimit } from "@/lib/rate-limit";
 import { requireManager } from "./_auth";
 
 type PromoCodeInput = {
@@ -59,6 +61,11 @@ export const deletePromoCode = createServerFn({ method: "POST" })
 export const validatePromoCode = createServerFn({ method: "GET" })
   .inputValidator((d: { code: string; subtotal: number }) => d)
   .handler(async ({ data }) => {
+    // Codes are human-typed strings (e.g. "WELCOME10"), not high-entropy
+    // tokens — without this, an anonymous script can brute-force/enumerate
+    // every active code. 10 attempts/min per IP is generous for a real
+    // shopper fat-fingering a code, tight for a scripted sweep.
+    await enforceRateLimit(`promo:${clientIp(getRequest())}`, 10, 60_000);
     const code = normalize(data.code);
     if (!code) return { valid: false as const, message: "Enter a code." };
     const [row] = await getDb().select().from(promo_codes).where(eq(promo_codes.code, code));
