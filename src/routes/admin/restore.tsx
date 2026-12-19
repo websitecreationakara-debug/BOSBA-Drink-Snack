@@ -15,12 +15,14 @@ const CONFIRM_WORD = "RESTORE";
 function RestorePage() {
   const [file, setFile] = useState<File | null>(null);
   const [confirmText, setConfirmText] = useState("");
+  const [totpCode, setTotpCode] = useState("");
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const canSubmit = !!file && confirmText === CONFIRM_WORD && !running;
+  const canSubmit =
+    !!file && confirmText === CONFIRM_WORD && totpCode.trim().length > 0 && !running;
 
   const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -38,6 +40,7 @@ function RestorePage() {
       const fd = new FormData();
       fd.append("file", file);
       fd.append("confirm", confirmText);
+      fd.append("totpCode", totpCode.trim());
       const res = await restoreDatabase({ data: fd });
       const msg = `Restore complete: ${res.statementsRun} statements executed${
         res.failed ? `, ${res.failed} failed` : ""
@@ -46,6 +49,7 @@ function RestorePage() {
       toast.success("Database restored");
       setFile(null);
       setConfirmText("");
+      setTotpCode("");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Restore failed";
       setResult(msg);
@@ -132,6 +136,22 @@ function RestorePage() {
             onChange={(e) => setConfirmText(e.target.value)}
             placeholder={CONFIRM_WORD}
           />
+        </div>
+
+        <div>
+          <Label>Authenticator code</Label>
+          <Input
+            value={totpCode}
+            onChange={(e) => setTotpCode(e.target.value)}
+            placeholder="6-digit code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Required even though you're already signed in — proves it's really you before this
+            irreversible action runs.
+          </p>
         </div>
 
         <Button type="submit" variant="destructive" disabled={!canSubmit} className="w-full">

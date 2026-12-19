@@ -16,6 +16,7 @@ import { CartProvider } from "@/hooks/use-cart";
 import { WishlistProvider } from "@/hooks/use-wishlist";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { LanguageProvider } from "@/lib/i18n";
+import { safeJsonLd } from "@/lib/utils";
 import { getSiteLocale, getTranslationOverrides } from "@/data/translations";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { ConfirmProvider } from "@/components/common/confirm-dialog";
@@ -221,11 +222,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: TIKTOK_PIXEL }} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSON_LD) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(ORG_JSON_LD) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(WEBSITE_JSON_LD) }}
         />
       </head>
       <body>

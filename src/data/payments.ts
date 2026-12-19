@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { orders } from "@/db/schema";
 import { createKhqr, paymentMockMode, retrievePaymentResult } from "@/lib/commerce/payment";
+import { isRateLimited, clientIp } from "@/lib/rate-limit";
 import { markOrderPaid } from "./orders";
 
 // Generate (or re-use) the KHQR for an awaiting-payment order and return what the
@@ -50,6 +51,18 @@ export const startPayment = createServerFn({ method: "POST" })
 export const checkPayment = createServerFn({ method: "GET" })
   .inputValidator((d: { orderId: string }) => d)
   .handler(async ({ data }) => {
+    // The /pay screen legitimately polls every 3s (~20/min); this caps
+    // sustained abuse well above that without tripping on a real customer's
+    // session, since real-mode hits call out to PPCBank on every poll.
+    if (
+      await isRateLimited(`check-payment:${clientIp(getRequest())}`, {
+        limit: 40,
+        windowSeconds: 60,
+      })
+    ) {
+      throw new Error("Too many requests. Please slow down.");
+    }
+
     const [order] = await getDb()
       .select({
         payment_status: orders.payment_status,

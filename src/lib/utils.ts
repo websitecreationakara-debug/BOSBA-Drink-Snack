@@ -5,6 +5,17 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+// JSON.stringify doesn't escape "</", so a product title/description ending
+// in "</script>" closes the tag early and lets the rest run as HTML/JS.
+// Escaping <, >, and & as unicode sequences keeps the JSON semantically
+// identical while making that breakout impossible.
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+}
+
 export function slugify(s: string) {
   return s
     .toLowerCase()

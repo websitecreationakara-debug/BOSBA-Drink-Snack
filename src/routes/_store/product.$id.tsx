@@ -33,7 +33,7 @@ import {
   Play,
   MessageCircle,
 } from "lucide-react";
-import { cn, slugify } from "@/lib/utils";
+import { cn, slugify, safeJsonLd } from "@/lib/utils";
 import { PIXEL_CURRENCY, trackPixel } from "@/lib/integrations/meta-pixel";
 import { metaRetailerId } from "@/lib/meta-catalog";
 import { preOrderChatUrl } from "@/lib/integrations/sales-chat";
@@ -131,7 +131,7 @@ function ProductJsonLd({ product }: { product: Product }) {
     };
   }
   return (
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ld) }} />
   );
 }
 

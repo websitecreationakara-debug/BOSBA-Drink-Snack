@@ -19,6 +19,7 @@ import { notifyNewOrder, notifyOrderShipped, sendCustomerMessage } from "@/lib/i
 import { notifyPosOfOrder, notifyPosOfOrderStatus } from "@/lib/integrations/pos-sync";
 import { deriveFbc } from "@/lib/integrations/meta-capi";
 import { assertBuyerInCambodia } from "@/lib/geo.server";
+import { isRateLimited, clientIp } from "@/lib/rate-limit";
 import {
   getSessionUser,
   requireAdmin,
@@ -176,6 +177,16 @@ export const createOrder = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }) => {
+    // Scripted order spam otherwise has no cost: COD needs no upfront payment,
+    // and each fake order depletes real tracked stock and fires a Telegram/
+    // email notification. 8 orders / 10 min per IP comfortably covers a real
+    // shopper placing a couple of orders (gifts, re-orders) in one sitting.
+    if (
+      await isRateLimited(`order:${clientIp(getRequest())}`, { limit: 8, windowSeconds: 600 })
+    ) {
+      throw new Error("Too many orders from this connection recently. Please try again shortly.");
+    }
+
     assertBuyerInCambodia();
     // Guest checkout: a session is optional. Logged-in orders are stamped with
     // the user id; guest orders carry null and rely on the typed contact fields.

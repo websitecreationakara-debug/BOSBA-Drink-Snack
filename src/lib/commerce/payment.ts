@@ -10,7 +10,15 @@
 // Payment is confirmed by polling PMS1024 server-side — there is no webhook.
 import { env } from "cloudflare:workers";
 
-export const paymentMockMode = () => !env.PPCBANK_BASE_URL;
+// Mock mode activates only when NONE of the real gateway credentials are
+// configured. Checking just PPCBANK_BASE_URL alone meant a single
+// dropped/mistyped secret (the URL renamed, a migration that missed one var)
+// would silently flip production into mock mode — where `mockPay` lets anyone
+// mark any order paid for free. Requiring all three missing means that kind
+// of drift instead fails loudly in `authed()`/`getToken()` (real mode attempted
+// with an undefined base URL), not silently and insecurely.
+export const paymentMockMode = () =>
+  !env.PPCBANK_BASE_URL && !env.PPCBANK_MERCHANT_CODE && !env.PPCBANK_PASSWORD;
 
 // Every PPCBank request/response is wrapped in this envelope; success is
 // header.result === true (resultCode "100000").
